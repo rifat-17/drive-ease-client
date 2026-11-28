@@ -1,7 +1,10 @@
+
 "use client"
 
-import type { ReactNode } from "react"
+import { useState, type FormEvent, type ReactNode } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
@@ -16,11 +19,15 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea"
+
 import {
   carCategories,
   fuelTypeLabels,
   transmissionLabels,
 } from "@/lib/cars"
+
+import { getTokenFromClient } from "@/lib/getTokenFromClient"
+import { uploadCarImages } from "@/lib/upload-car-images"
 
 import { CarImagesField } from "./car-images-field"
 
@@ -46,10 +53,90 @@ function FormSection({
 }
 
 export function AddCarForm() {
-  // Submission and validation will be wired up later.
+  const [images, setImages] = useState<File[]>([])
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const router = useRouter()
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    // Keep a reference to the form before async operations.
+    const form = event.currentTarget
+    const formData = new FormData(form)
+
+    if (images.length === 0) {
+      toast.error("Please upload at least one car image.")
+      return
+    }
+
+    try {
+      setIsSubmitting(true)
+
+      // Step 1: Upload images to ImgBB
+      const imageUrls = await uploadCarImages(images)
+
+      // Step 2: Get authentication token
+      const token = await getTokenFromClient()
+
+      // Step 3: Prepare car information
+      const carData = {
+        brand: String(formData.get("brand") || "").trim(),
+        model: String(formData.get("model") || "").trim(),
+        year: Number(formData.get("year")),
+        category: formData.get("category"),
+        description: String(formData.get("description") || "").trim(),
+        dailyRate: Number(formData.get("dailyRate")),
+        pickupLocation: String(formData.get("pickupLocation") || "").trim(),
+        transmission: formData.get("transmission"),
+        fuelType: formData.get("fuelType"),
+        seats: Number(formData.get("seats")),
+        images: imageUrls,
+      }
+
+      // Step 4: Send car information to Express API
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/cars`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(carData),
+        }
+      )
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to add car.")
+      }
+
+      toast.success("Car submitted successfully for approval!")
+
+      // Step 5: Reset form
+      form.reset()
+      setImages([])
+
+      // Step 6: Redirect to My Cars
+      router.push("/dashboard/owner/my-cars")
+      router.refresh()
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Something went wrong."
+
+      toast.error(message)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   return (
     <Card className="max-w-3xl">
-      <form onSubmit={(event) => event.preventDefault()}>
+      <form onSubmit={handleSubmit}>
         <CardContent className="flex flex-col gap-8">
           <FormSection
             title="Car details"
@@ -58,12 +145,22 @@ export function AddCarForm() {
             <FieldGroup className="grid gap-4 sm:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor="car-brand">Brand</FieldLabel>
-                <Input id="car-brand" name="brand" placeholder="Toyota" />
+                <Input
+                  id="car-brand"
+                  name="brand"
+                  placeholder="Toyota"
+                  required
+                />
               </Field>
 
               <Field>
                 <FieldLabel htmlFor="car-model">Model</FieldLabel>
-                <Input id="car-model" name="model" placeholder="Corolla" />
+                <Input
+                  id="car-model"
+                  name="model"
+                  placeholder="Corolla"
+                  required
+                />
               </Field>
 
               <Field>
@@ -76,6 +173,7 @@ export function AddCarForm() {
                   min={1900}
                   max={2100}
                   placeholder="2022"
+                  required
                 />
               </Field>
 
@@ -85,11 +183,13 @@ export function AddCarForm() {
                   id="car-category"
                   name="category"
                   defaultValue=""
+                  required
                   className="w-full"
                 >
                   <NativeSelectOption value="" disabled>
                     Select a category
                   </NativeSelectOption>
+
                   {carCategories.map((category) => (
                     <NativeSelectOption key={category} value={category}>
                       {category}
@@ -99,11 +199,14 @@ export function AddCarForm() {
               </Field>
 
               <Field className="sm:col-span-2">
-                <FieldLabel htmlFor="car-description">Description</FieldLabel>
+                <FieldLabel htmlFor="car-description">
+                  Description
+                </FieldLabel>
                 <Textarea
                   id="car-description"
                   name="description"
                   rows={4}
+                  required
                   placeholder="Describe the car, its condition, and any features renters should know about."
                 />
               </Field>
@@ -116,15 +219,18 @@ export function AddCarForm() {
           >
             <FieldGroup className="grid gap-4 sm:grid-cols-2">
               <Field>
-                <FieldLabel htmlFor="car-rate">Daily rate (৳)</FieldLabel>
+                <FieldLabel htmlFor="car-rate">
+                  Daily rate (৳)
+                </FieldLabel>
                 <Input
                   id="car-rate"
                   name="dailyRate"
                   type="number"
                   inputMode="numeric"
-                  min={0}
+                  min={1}
                   step={1}
-                  placeholder="0"
+                  placeholder="1000"
+                  required
                 />
               </Field>
 
@@ -136,6 +242,7 @@ export function AddCarForm() {
                   id="car-pickup-location"
                   name="pickupLocation"
                   placeholder="Dhaka"
+                  required
                 />
               </Field>
 
@@ -147,40 +254,52 @@ export function AddCarForm() {
                   id="car-transmission"
                   name="transmission"
                   defaultValue=""
+                  required
                   className="w-full"
                 >
                   <NativeSelectOption value="" disabled>
                     Select a transmission
                   </NativeSelectOption>
-                  {Object.entries(transmissionLabels).map(([value, label]) => (
-                    <NativeSelectOption key={value} value={value}>
-                      {label}
-                    </NativeSelectOption>
-                  ))}
+
+                  {Object.entries(transmissionLabels).map(
+                    ([value, label]) => (
+                      <NativeSelectOption key={value} value={value}>
+                        {label}
+                      </NativeSelectOption>
+                    )
+                  )}
                 </NativeSelect>
               </Field>
 
               <Field>
-                <FieldLabel htmlFor="car-fuel">Fuel type</FieldLabel>
+                <FieldLabel htmlFor="car-fuel">
+                  Fuel type
+                </FieldLabel>
                 <NativeSelect
                   id="car-fuel"
                   name="fuelType"
                   defaultValue=""
+                  required
                   className="w-full"
                 >
                   <NativeSelectOption value="" disabled>
                     Select a fuel type
                   </NativeSelectOption>
-                  {Object.entries(fuelTypeLabels).map(([value, label]) => (
-                    <NativeSelectOption key={value} value={value}>
-                      {label}
-                    </NativeSelectOption>
-                  ))}
+
+                  {Object.entries(fuelTypeLabels).map(
+                    ([value, label]) => (
+                      <NativeSelectOption key={value} value={value}>
+                        {label}
+                      </NativeSelectOption>
+                    )
+                  )}
                 </NativeSelect>
               </Field>
 
               <Field>
-                <FieldLabel htmlFor="car-seats">Seats</FieldLabel>
+                <FieldLabel htmlFor="car-seats">
+                  Seats
+                </FieldLabel>
                 <Input
                   id="car-seats"
                   name="seats"
@@ -189,6 +308,7 @@ export function AddCarForm() {
                   min={1}
                   max={12}
                   placeholder="5"
+                  required
                 />
               </Field>
             </FieldGroup>
@@ -198,7 +318,10 @@ export function AddCarForm() {
             title="Photos"
             description="Upload one or more photos of the car."
           >
-            <CarImagesField />
+            <CarImagesField
+              images={images}
+              onImagesChange={setImages}
+            />
           </FormSection>
         </CardContent>
 
@@ -209,7 +332,10 @@ export function AddCarForm() {
           >
             Cancel
           </Link>
-          <Button type="submit">Add car</Button>
+
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Submitting..." : "Add car"}
+          </Button>
         </CardFooter>
       </form>
     </Card>
