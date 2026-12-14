@@ -15,7 +15,9 @@ export type Car = {
   id: string
   brand: string
   model: string
+  year: number
   category: CarCategory
+  description: string
   location: string
   dailyRate: number
   transmission: Transmission
@@ -25,6 +27,44 @@ export type Car = {
   status: CarStatus
   isActive: boolean
   createdAt: string
+}
+
+export type ApiCar = {
+  _id: string
+  brand: string
+  model: string
+  year: number
+  category: CarCategory
+  description: string
+  dailyRate: number
+  pickupLocation: string
+  transmission: Transmission
+  fuelType: FuelType
+  seats: number
+  images: string[]
+  status: string
+  isActive: boolean
+  createdAt: string
+}
+
+export function mapApiCar(car: ApiCar): Car {
+  return {
+    id: car._id,
+    brand: car.brand,
+    model: car.model,
+    year: car.year,
+    category: car.category,
+    description: car.description,
+    location: car.pickupLocation,
+    dailyRate: car.dailyRate,
+    transmission: car.transmission,
+    fuelType: car.fuelType,
+    seats: car.seats,
+    image: car.images[0] ?? "/images/car-placeholder.png",
+    status: car.status.toLowerCase() as CarStatus,
+    isActive: car.isActive,
+    createdAt: car.createdAt,
+  }
 }
 
 export type CarSort = "newest" | "rate-asc" | "rate-desc"

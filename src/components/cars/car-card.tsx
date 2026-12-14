@@ -53,7 +53,7 @@ export function CarCard({
         </CardDescription>
         <CardAction className="text-right">
           <p className="font-heading text-lg font-semibold text-foreground">
-            ${car.dailyRate}
+            ৳{car.dailyRate.toLocaleString("en-BD")}
           </p>
           <p className="text-xs text-muted-foreground">per day</p>
         </CardAction>

@@ -27,3 +27,19 @@ export const serverApi = async (endpoint: string) => {
 
   return response.json();
 };
+
+
+
+
+export const publicServerApi = async (endpoint: string) => {
+  const response = await fetch(`${API_URL}${endpoint}`, {
+    method: "GET",
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch data.");
+  }
+
+  return response.json();
+};
