@@ -69,6 +69,54 @@ export type CancelRentalResponse = {
   message?: string
 }
 
+// Shape returned by GET /api/rentals/owner.
+export type OwnerRental = {
+  _id: string
+  carId: string
+  renterId: string
+  ownerId: string
+  pickupDate: string
+  returnDate: string
+  pickupTime: string
+  totalDays: number
+  dailyRate: number
+  totalPrice: number
+  message?: string
+  status: RentalStatus
+  createdAt: string
+  car?: {
+    brand?: string
+    model?: string
+    year?: number
+    images?: string[]
+    pickupLocation?: string
+  }
+  renter?: {
+    name?: string
+    email?: string
+    image?: string
+  }
+}
+
+export type OwnerRentalsResponse = {
+  success: boolean
+  message?: string
+  data: OwnerRental[]
+}
+
+export type UpdateRentalStatusPayload = {
+  status: "ACCEPTED" | "REJECTED"
+}
+
+export type UpdateRentalStatusResponse = {
+  success: boolean
+  message?: string
+  data?: {
+    _id: string
+    status: RentalStatus
+  }
+}
+
 const DAY_IN_MS = 24 * 60 * 60 * 1000
 
 // The server compares the pickup date against today's UTC date.
