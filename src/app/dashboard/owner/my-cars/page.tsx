@@ -1,11 +1,5 @@
-import React from 'react';
+import { redirect } from "next/navigation"
 
-const MyCarsPage = () => {
-    return (
-        <div>
-            My cars
-        </div>
-    );
-};
-
-export default MyCarsPage;
+export default function MyCarsPage() {
+  redirect("/dashboard/owner/cars")
+}

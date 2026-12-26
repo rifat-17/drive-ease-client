@@ -120,7 +120,7 @@ export function AddCarForm() {
       setImages([])
 
       // Step 6: Redirect to My Cars
-      router.push("/dashboard/owner/my-cars")
+      router.push("/dashboard/owner/cars")
       router.refresh()
     } catch (error) {
       const message =
@@ -327,7 +327,7 @@ export function AddCarForm() {
 
         <CardFooter className="justify-end gap-2">
           <Link
-            href="/dashboard/owner/my-cars"
+            href="/dashboard/owner/cars"
             className={buttonVariants({ variant: "outline" })}
           >
             Cancel

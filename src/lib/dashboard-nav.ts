@@ -13,7 +13,7 @@ export const ownerNavItems: DashboardNavItem[] = [
   },
   {
     label: "My Cars",
-    href: "/dashboard/owner/my-cars",
+    href: "/dashboard/owner/cars",
     icon: "car-front",
   },
   {

@@ -47,6 +47,24 @@ export type ApiCar = {
   createdAt: string
 }
 
+// Shape returned by GET /api/cars/my-cars.
+export type MyCarsResponse = {
+  success: boolean
+  message?: string
+  results?: number
+  data: ApiCar[]
+}
+
+export type UpdateCarAvailabilityPayload = {
+  isActive: boolean
+}
+
+export type UpdateCarAvailabilityResponse = {
+  success: boolean
+  message?: string
+  data?: ApiCar
+}
+
 export const CAR_PLACEHOLDER_IMAGE = "/images/car-placeholder.png"
 
 // Must stay in sync with images.remotePatterns in next.config.ts.
