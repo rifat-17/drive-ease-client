@@ -47,7 +47,44 @@ export type ApiCar = {
   createdAt: string
 }
 
+export const CAR_PLACEHOLDER_IMAGE = "/images/car-placeholder.png"
+
+// Must stay in sync with images.remotePatterns in next.config.ts.
+const ALLOWED_CAR_IMAGE_HOSTS = new Set([
+  "images.unsplash.com",
+  "i.ibb.co",
+  "i.ibb.co.com",
+])
+
+export function getSafeCarImageSrc(value: unknown): string {
+  if (typeof value !== "string") return CAR_PLACEHOLDER_IMAGE
+
+  const src = value.trim()
+  if (!src) return CAR_PLACEHOLDER_IMAGE
+
+  // Local assets served from public/.
+  if (src.startsWith("/") && !src.startsWith("//")) {
+    return src
+  }
+
+  try {
+    const url = new URL(src)
+    if (url.protocol === "https:" && ALLOWED_CAR_IMAGE_HOSTS.has(url.hostname)) {
+      return url.toString()
+    }
+  } catch {
+    // Malformed URL: use the placeholder below.
+  }
+
+  return CAR_PLACEHOLDER_IMAGE
+}
+
 export function mapApiCar(car: ApiCar): Car {
+  const firstImage =
+    Array.isArray(car.images) && typeof car.images[0] === "string"
+      ? car.images[0].trim()
+      : ""
+
   return {
     id: car._id,
     brand: car.brand,
@@ -60,7 +97,7 @@ export function mapApiCar(car: ApiCar): Car {
     transmission: car.transmission,
     fuelType: car.fuelType,
     seats: car.seats,
-    image: car.images[0] ?? "/images/car-placeholder.png",
+    image: firstImage || CAR_PLACEHOLDER_IMAGE,
     status: car.status.toLowerCase() as CarStatus,
     isActive: car.isActive,
     createdAt: car.createdAt,
@@ -120,6 +157,9 @@ const dummyCars: Car[] = [
     id: "car-01",
     brand: "Audi",
     model: "A7",
+    year: 2023,
+    description:
+      "A sleek luxury sedan with a refined cabin, smooth ride, and plenty of space for road trips.",
     category: "Luxury",
     location: "New York",
     dailyRate: 185,
@@ -135,6 +175,9 @@ const dummyCars: Car[] = [
     id: "car-02",
     brand: "Hyundai",
     model: "Accent",
+    year: 2021,
+    description:
+      "A reliable and economical sedan that is easy to drive and park in the city.",
     category: "Sedan",
     location: "Los Angeles",
     dailyRate: 45,
@@ -150,6 +193,9 @@ const dummyCars: Car[] = [
     id: "car-03",
     brand: "Fiat",
     model: "500e",
+    year: 2023,
+    description:
+      "A compact all-electric city car with nimble handling and low running costs.",
     category: "Hatchback",
     location: "Chicago",
     dailyRate: 42,
@@ -165,6 +211,9 @@ const dummyCars: Car[] = [
     id: "car-04",
     brand: "Mercedes-AMG",
     model: "GT",
+    year: 2022,
+    description:
+      "A high-performance sports car with a striking design and an exhilarating drive.",
     category: "Luxury",
     location: "Miami",
     dailyRate: 240,
@@ -180,6 +229,9 @@ const dummyCars: Car[] = [
     id: "car-05",
     brand: "Porsche",
     model: "911 Carrera",
+    year: 2023,
+    description:
+      "An iconic sports car combining precise handling with everyday comfort.",
     category: "Luxury",
     location: "Los Angeles",
     dailyRate: 265,
@@ -195,6 +247,9 @@ const dummyCars: Car[] = [
     id: "car-06",
     brand: "Chevrolet",
     model: "Camaro",
+    year: 2021,
+    description:
+      "A bold American muscle car with strong performance and a classic coupe silhouette.",
     category: "Coupe",
     location: "Miami",
     dailyRate: 150,
@@ -210,6 +265,9 @@ const dummyCars: Car[] = [
     id: "car-07",
     brand: "Ford",
     model: "Mustang",
+    year: 2022,
+    description:
+      "A fun-to-drive muscle car with a punchy engine and unmistakable styling.",
     category: "Coupe",
     location: "Miami",
     dailyRate: 135,
@@ -225,6 +283,9 @@ const dummyCars: Car[] = [
     id: "car-08",
     brand: "Audi",
     model: "A6",
+    year: 2022,
+    description:
+      "A comfortable executive sedan with a quiet cabin and confident highway manners.",
     category: "Sedan",
     location: "New York",
     dailyRate: 120,
@@ -240,6 +301,9 @@ const dummyCars: Car[] = [
     id: "car-09",
     brand: "BMW",
     model: "330e",
+    year: 2023,
+    description:
+      "A plug-in hybrid sport sedan blending efficient driving with spirited performance.",
     category: "Sedan",
     location: "Chicago",
     dailyRate: 115,
@@ -255,6 +319,9 @@ const dummyCars: Car[] = [
     id: "car-10",
     brand: "Range Rover",
     model: "Velar",
+    year: 2022,
+    description:
+      "A stylish premium SUV with a commanding view and a refined interior.",
     category: "SUV",
     location: "Denver",
     dailyRate: 175,
@@ -270,6 +337,9 @@ const dummyCars: Car[] = [
     id: "car-11",
     brand: "Honda",
     model: "Fit",
+    year: 2020,
+    description:
+      "A practical and fuel-efficient hatchback with surprisingly flexible interior space.",
     category: "Hatchback",
     location: "San Francisco",
     dailyRate: 55,
@@ -285,6 +355,9 @@ const dummyCars: Car[] = [
     id: "car-12",
     brand: "Lamborghini",
     model: "Huracán",
+    year: 2022,
+    description:
+      "A head-turning supercar with a naturally aspirated engine and track-ready performance.",
     category: "Luxury",
     location: "Miami",
     dailyRate: 420,
@@ -301,6 +374,9 @@ const dummyCars: Car[] = [
     id: "car-13",
     brand: "Toyota",
     model: "Corolla",
+    year: 2022,
+    description:
+      "A dependable and efficient sedan, ideal for everyday driving and long trips.",
     category: "Sedan",
     location: "Denver",
     dailyRate: 50,
@@ -316,6 +392,9 @@ const dummyCars: Car[] = [
     id: "car-14",
     brand: "Mazda",
     model: "CX-5",
+    year: 2021,
+    description:
+      "A well-rounded compact SUV with responsive handling and an upscale cabin.",
     category: "SUV",
     location: "San Francisco",
     dailyRate: 85,

@@ -1,7 +1,9 @@
 
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 import { mapApiCar, type ApiCar } from "@/lib/cars"
+import { carRoutes } from "@/lib/routes"
 
 type Props = {
   params: Promise<{ id: string }>
@@ -113,12 +115,12 @@ export default async function CarDetailsPage({ params }: Props) {
           </div>
 
           <div className="mt-8">
-            <button
-              type="button"
-              className="w-full rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+            <Link
+              href={carRoutes.request(car.id)}
+              className="block w-full rounded-xl bg-primary px-6 py-3 text-center font-semibold text-primary-foreground transition-opacity hover:opacity-90"
             >
               Book this car
-            </button>
+            </Link>
           </div>
         </div>
       </div>

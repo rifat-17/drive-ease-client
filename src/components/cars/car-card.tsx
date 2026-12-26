@@ -1,3 +1,6 @@
+"use client"
+
+import { useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { Fuel, MapPin, Settings2, Users } from "lucide-react"
@@ -14,7 +17,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { fuelTypeLabels, transmissionLabels, type Car } from "@/lib/cars"
+import {
+  CAR_PLACEHOLDER_IMAGE,
+  fuelTypeLabels,
+  getSafeCarImageSrc,
+  transmissionLabels,
+  type Car,
+} from "@/lib/cars"
 import { carRoutes, routes } from "@/lib/routes"
 
 export function CarCard({
@@ -28,15 +37,27 @@ export function CarCard({
   const detailsHref = isAuthenticated ? carRoutes.details(car.id) : routes.signIn
   const requestHref = isAuthenticated ? carRoutes.request(car.id) : routes.signIn
 
+  const imageSrc = getSafeCarImageSrc(car.image)
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const displaySrc = failedSrc === imageSrc ? CAR_PLACEHOLDER_IMAGE : imageSrc
+
+  const handleImageError = () => {
+    // Only swap to the placeholder once; never loop if it also fails.
+    if (displaySrc !== CAR_PLACEHOLDER_IMAGE) {
+      setFailedSrc(imageSrc)
+    }
+  }
+
   return (
     <Card className="pt-0">
       <div className="relative aspect-[16/10] overflow-hidden bg-muted">
         <Image
-          src={car.image}
+          src={displaySrc}
           alt={`${car.brand} ${car.model}`}
           fill
           sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 100vw"
           className="object-cover"
+          onError={handleImageError}
         />
         <Badge variant="secondary" className="absolute top-3 left-3">
           {car.category}
